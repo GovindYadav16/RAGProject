@@ -1,5 +1,4 @@
 from src.llm.generator import generate_answer
-from src.prompts.prompt_variants import base_prompt
 
 
 class RAGPipeline:
@@ -7,12 +6,17 @@ class RAGPipeline:
         self.retriever = retriever
         self.client = client
 
-    def answer(self, question: str):
+    def answer(self, question: str, prompt_builder):
         docs = self.retriever.retrieve(question)
-        context = "\n".join([d.page_content for d in docs])
+
+        context = "\n\n".join(
+            [f"- {doc.page_content}" for doc in docs]
+        )
 
         prompt = f"""
-Use the following airline HR policy context to answer the question.
+You are an airline HR policy assistant.
+Answer the question ONLY using the context below.
+If the answer is not present, say "Information not found in policy documents."
 
 Context:
 {context}
